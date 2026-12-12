@@ -1,0 +1,25 @@
+﻿@page
+@model FieldFoots.Pages.DemoModel
+@{
+}
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Demo Razor Pages</title>
+</head>
+<body style="font-family: system-ui; max-width: 500px; margin: 40px auto;">
+    <h2>Demo Form với Razor Pages</h2>
+
+    <form method="post">
+        <label>Nhập tên của bạn:</label><br />
+        <input asp-for="UserName" placeholder="Ví dụ: Kinh..." style="padding: 6px; margin: 8px 0;" />
+        <button type="submit" style="padding: 6px 12px;">Gửi lên Server</button>
+    </form>
+
+    <hr />
+    <p><strong>Kết quả từ C#:</strong> @Model.Message</p>
+</body>
+</html>

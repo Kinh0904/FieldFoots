@@ -1,0 +1,151 @@
+﻿@page
+@model FieldFoots.Pages.IndexModel
+@{
+    ViewData["Title"] = "Trang chủ - Đặt sân bóng đá trực tuyến";
+}
+
+<!-- 1. Hero Banner & Thanh tìm kiếm -->
+<section class="bg-success bg-gradient text-white py-5">
+    <div class="container py-3">
+        <div class="row align-items-center">
+            <div class="col-lg-8 mx-auto text-center">
+                <span class="badge bg-warning text-dark mb-2 px-3 py-2 rounded-pill fw-semibold">
+                    Đặt sân nhanh chóng - Giữ chỗ tức thì
+                </span>
+                <h1 class="display-5 fw-bold mb-3">Tìm & Đặt Sân Bóng Đá Dễ Dàng Với FieldFoots</h1>
+                <p class="lead text-white-50 mb-4">
+                    Tra cứu khung giờ trống theo thời gian thực, so sánh giá sân và đặt lịch chỉ trong 30 giây.
+                </p>
+
+                <!-- Form tìm kiếm gửi GET trực tiếp về IndexModel -->
+                <form method="get" class="card p-3 shadow-lg border-0 text-dark">
+                    <div class="row g-2">
+                        <div class="col-md-5">
+                            <div class="input-group">
+                                <span class="input-group-text bg-white"><i class="bi bi-search text-success"></i></span>
+                                <input type="text" asp-for="Keyword" class="form-control border-start-0" placeholder="Nhập tên sân hoặc khu vực..." />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <select asp-for="PitchType" class="form-select">
+                                <option value="Tất cả">Tất cả loại sân</option>
+                                <option value="Sân 5 người">Sân 5 người</option>
+                                <option value="Sân 7 người">Sân 7 người</option>
+                                <option value="Sân 11 người">Sân 11 người</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-grid">
+                            <button type="submit" class="btn btn-success fw-bold">
+                                Tìm kiếm sân
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. Danh sách sân bóng nổi bật -->
+<section id="danh-sach-san" class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Danh Sách Sân Bóng Nổi Bật</h2>
+            <p class="text-muted mb-0">Tìm thấy <strong>@Model.FeaturedPitches.Count</strong> cụm sân phù hợp</p>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.Keyword) || (!string.IsNullOrWhiteSpace(Model.PitchType) && Model.PitchType != "Tất cả"))
+        {
+            <a asp-page="/Index" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-counterclockwise me-1"></i>Xóa bộ lọc
+            </a>
+        }
+    </div>
+
+    @if (Model.FeaturedPitches.Count == 0)
+    {
+        <div class="alert alert-warning text-center py-4">
+            <i class="bi bi-exclamation-circle fs-3 d-block mb-2"></i>
+            Không tìm thấy sân bóng nào phù hợp với từ khóa của bạn.
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            @foreach (var pitch in Model.FeaturedPitches)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm border-0 pitch-card">
+                        <div class="position-relative">
+                            <img src="@pitch.ImageUrl" class="card-img-top" alt="@pitch.Name" style="height: 200px; object-fit: cover;">
+                            <span class="badge bg-dark position-absolute top-0 start-0 m-3">@pitch.Type</span>
+                            @if (pitch.IsAvailable)
+                            {
+                                <span class="badge bg-success position-absolute top-0 end-0 m-3">Còn trống giờ</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger position-absolute top-0 end-0 m-3">Kín lịch hôm nay</span>
+                            }
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title fw-bold mb-0">@pitch.Name</h5>
+                                <span class="text-warning fw-semibold small">
+                                    <i class="bi bi-star-fill"></i> @pitch.Rating
+                                </span>
+                            </div>
+                            <p class="card-text text-muted small mb-3">
+                                <i class="bi bi-geo-alt-fill text-danger me-1"></i>@pitch.Address
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                                <div>
+                                    <span class="text-muted small d-block">Giá thuê từ</span>
+                                    <span class="fw-bold text-success fs-5">@pitch.PricePerHour.ToString("N0") đ</span><span class="text-muted small">/giờ</span>
+                                </div>
+                                <a href="#" class="btn @(pitch.IsAvailable ? "btn-success" : "btn-secondary disabled") px-3">
+                                    Đặt sân ngay
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>
+
+<!-- 3. Quy trình đặt sân 3 bước -->
+<section id="huong-dan" class="bg-white py-5 border-top">
+    <div class="container">
+        <h3 class="text-center fw-bold mb-5">Quy Trình Đặt Sân Đơn Giản</h3>
+        <div class="row text-center g-4">
+            <div class="col-md-4">
+                <div class="p-3">
+                    <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px;">
+                        <i class="bi bi-search fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold">1. Tìm kiếm sân</h5>
+                    <p class="text-muted small">Chọn khu vực, loại sân (5, 7, 11 người) và khung giờ mong muốn.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3">
+                    <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px;">
+                        <i class="bi bi-calendar-check fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold">2. Xác nhận lịch đặt</h5>
+                    <p class="text-muted small">Kiểm tra thông tin giá tiền, dịch vụ đi kèm và xác nhận giữ sân.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-3">
+                    <div class="bg-success bg-opacity-10 text-success rounded-circle d-inline-flex align-items-center justify-content-center mb-3" style="width: 64px; height: 64px;">
+                        <i class="bi bi-dribbble fs-3"></i>
+                    </div>
+                    <h5 class="fw-bold">3. Ra sân thi đấu</h5>
+                    <p class="text-muted small">Đến sân đúng giờ, đọc mã đặt sân cho quản lý và bắt đầu trận đấu.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
